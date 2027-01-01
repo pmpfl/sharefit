@@ -1,0 +1,8 @@
+included: [Sources, Tests, Package.swift]
+# swift-format owns the layout, so its choices are not checked twice.
+disabled_rules: [trailing_comma, opening_brace, optional_data_string_conversion]
+opt_in_rules: [force_unwrapping, implicitly_unwrapped_optional, empty_count, first_where]
+identifier_name:
+  excluded: [id, x]
+cyclomatic_complexity:
+  ignores_case_statements: true

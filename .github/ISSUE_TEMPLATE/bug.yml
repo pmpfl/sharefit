@@ -1,0 +1,25 @@
+name: Something does not work
+description: The screen does not fit, does not come back, or sharefit does not start
+body:
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: The Mac you connect to
+      placeholder: Mac mini M4, macOS 26.2, one 34-inch ultrawide monitor
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: The device you connect from
+      placeholder: MacBook Pro 15-inch 2015, macOS 14, Screen Sharing in Standard mode
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Log
+      description: The last lines of ~/Library/Logs/sharefit.log
+      render: text
