@@ -11,7 +11,7 @@ enum Settings {
     static var url: URL {
         if let path = ProcessInfo.processInfo.environment["SHAREFIT_CONFIG"] { return URL(fileURLWithPath: path) }
         return FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/sharefit/config.json")
+            .appendingPathComponent(".sharefit/config.json")
     }
 
     /// Falls back to a common size if the file is missing or broken, so a typo never stops the helper.

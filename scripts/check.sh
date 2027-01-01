@@ -9,7 +9,7 @@ minimum_coverage=95
 lint() {
   swift format lint --strict --recursive Sources Tests Package.swift
   swiftlint lint --strict --quiet
-  shellcheck ./*.sh scripts/*.sh
+  shellcheck install.sh scripts/*.sh
 }
 
 run_tests() {

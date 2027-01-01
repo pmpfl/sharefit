@@ -1,50 +1,30 @@
 #!/bin/bash
-# Builds sharefit and starts it now and at every login. No admin rights needed.
-# usage: ./install.sh [macbook name or size] [--no-retina]
+# Downloads the latest sharefit, checks it, and sets it up for your user. No admin rights needed.
+#   curl -fsSL https://raw.githubusercontent.com/pmpfl/sharefit/main/install.sh | bash
+# Without the question:
+#   curl -fsSL https://raw.githubusercontent.com/pmpfl/sharefit/main/install.sh | bash -s -- macbook-pro-14
 set -euo pipefail
-cd "$(dirname "$0")"
 
-label=io.github.pmpfl.sharefit
-app_dir="$HOME/Library/Application Support/sharefit"
-binary="$app_dir/sharefit"
-plist="$HOME/Library/LaunchAgents/$label.plist"
-log="$HOME/Library/Logs/sharefit.log"
+stop() {
+  echo "sharefit: $1" >&2
+  exit 1
+}
 
-[ "$(uname)" = Darwin ] || { echo "sharefit only works on macOS." >&2; exit 1; }
-[ "$(id -u)" -ne 0 ] || { echo "Please run this without sudo." >&2; exit 1; }
-xcrun --find swift >/dev/null 2>&1 || { echo "Install Apple's tools first: xcode-select --install" >&2; exit 1; }
+# Everything is in a function, so a download that stops halfway runs nothing.
+main() {
+  local url="${SHAREFIT_DOWNLOAD:-https://github.com/pmpfl/sharefit/releases/latest/download}"
+  [ "$(uname)" = Darwin ] || stop "this only works on a Mac"
+  [ "$(id -u)" -ne 0 ] || stop "please run this without sudo"
+  [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 13 ] || stop "this needs macOS 13 or later"
 
-swift build -c release
-built="$(swift build -c release --show-bin-path)/sharefit"
-# Check the size before touching anything that is already installed.
-[ $# -eq 0 ] || "$built" use "$@"
+  folder="$(mktemp -d)"
+  trap 'rm -rf "$folder"' EXIT
+  cd "$folder"
+  echo "Downloading sharefit..."
+  curl -fsSL --remote-name-all "$url/sharefit.zip" "$url/sharefit.zip.sha256" || stop "the download failed"
+  shasum -a 256 --check --status sharefit.zip.sha256 || stop "the download is damaged, please try again"
+  unzip -q sharefit.zip
+  ./sharefit setup "$@"
+}
 
-launchctl bootout "gui/$UID/$label" 2>/dev/null || true
-for _ in {1..20}; do
-  launchctl print "gui/$UID/$label" >/dev/null 2>&1 || break
-  sleep 0.2
-done
-
-mkdir -p "$app_dir" "$(dirname "$plist")" "$(dirname "$log")"
-rm -f "$binary"
-cp "$built" "$binary"
-
-plutil -create xml1 "$plist"
-plutil -insert Label -string "$label" "$plist"
-plutil -insert ProgramArguments -array "$plist"
-plutil -insert ProgramArguments.0 -string "$binary" "$plist"
-plutil -insert ProgramArguments.1 -string run "$plist"
-plutil -insert RunAtLoad -bool true "$plist"
-plutil -insert KeepAlive -bool true "$plist"
-plutil -insert ThrottleInterval -integer 10 "$plist"
-plutil -insert LimitLoadToSessionType -string Aqua "$plist"
-plutil -insert StandardOutPath -string "$log" "$plist"
-plutil -insert StandardErrorPath -string "$log" "$plist"
-
-launchctl bootstrap "gui/$UID" "$plist"
-echo
-echo "sharefit is installed and running."
-"$binary" status
-echo
-echo "Change the size: \"$binary\" use macbook-pro-14"
-echo "Log:             $log"
+main "$@"

@@ -1,7 +1,7 @@
 import AppKit
 import SharefitCore
 
-let version = "0.1.0"
+let version = "0.2.0"
 
 func fail(_ message: String, code: Int32 = 1) -> Never {
     FileHandle.standardError.write(Data("sharefit: \(message)\n".utf8))
@@ -82,6 +82,9 @@ do {
             let name = model.name.padding(toLength: 22, withPad: " ", startingAt: 0)
             print("\(name)\(model.width)x\(model.height)  \(model.label)")
         }
+    case .setup(let size):
+        do { try Installer.setUp(size) } catch { fail("setup failed: \(error.localizedDescription)") }
+    case .uninstall: Installer.uninstall()
     case .use(let size):
         do { try Settings.save(size) } catch { fail("could not save: \(error.localizedDescription)") }
         print("Screen size is now \(size).")

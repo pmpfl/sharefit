@@ -15,3 +15,5 @@ if you change `Displays.swift`, `Support.swift` or the Objective-C wrapper.
 - `Sources/VirtualDisplay`: wrapper for Apple's private classes.
 
 To add a MacBook, put its default "looks like" size in `ScreenSize.swift`.
+
+To release: change `version` in `main.swift`, merge it, then push a tag with the same number, such as `v0.2.0`.
